@@ -9,6 +9,8 @@ export default class AdventOfCodeLeaderboardService {
     const opts: RequestInit = {
       headers: {
         cookie: `session=${sessionId}`,
+        "User-Agent": "ForgeHG; AoC Leaderboard Checker; matthew@mincher.org",
+        From: "matthew@mincher.org",
       },
     };
 

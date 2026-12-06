@@ -1,0 +1,21 @@
+src/render-widget/server.ts
+  s_c0d4a15efa8a9e::t_43ceccc1f0f092 8
+src/shared/services/StorageService.ts
+  s_c0d4a15efa8a9e::t_43ceccc1f0f092 62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ffa0240f76b439fc9d7cb723fed2bdfa36204444",
+  "prompts": {},
+  "sessions": {
+    "s_c0d4a15efa8a9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "236b6c7c-f913-47ec-bad7-98e99804de32",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Matthew Mincher <matthew@mincher.org>"
+    }
+  }
+}

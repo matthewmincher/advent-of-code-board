@@ -19,5 +19,6 @@ export type LeaderboardMember = {
 export type Leaderboard = {
   event: string;
   owner_id: Id;
+  day1_ts: number;
   members: { [key: Id]: LeaderboardMember };
 };

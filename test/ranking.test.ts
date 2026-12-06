@@ -42,7 +42,7 @@ const member = (
 const board = (...members: LeaderboardMember[]): Leaderboard => ({
   event: "2024",
   owner_id: "1",
-  day1_ts: String(DAY1),
+  day1_ts: DAY1,
   members: Object.fromEntries(members.map((m) => [m.id, m])),
 });
 
@@ -101,6 +101,19 @@ describe("rankMembers", () => {
       ["Bea", 1, true],
       ["Ali", 1, true],
       ["Cal", 3, false],
+    ]);
+  });
+
+  it("gives members with no stars no position and no tie", () => {
+    const a = member("1", "Ali", { 1: [60] });
+    const b = member("2", "Bea", {});
+    const c = member("3", "Cal", {});
+
+    const ranked = rankMembers(board(a, b, c));
+    expect(ranked.map((r) => [r.member.name, r.position, r.tied])).toEqual([
+      ["Ali", 1, false],
+      ["Bea", null, false],
+      ["Cal", null, false],
     ]);
   });
 });

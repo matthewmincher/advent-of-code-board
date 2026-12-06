@@ -7,3 +7,5 @@ node_modules
 # CDK asset staging directory
 .cdk.staging
 cdk.out
+# Real leaderboard data (personal data); do not commit
+src/tools/input.json

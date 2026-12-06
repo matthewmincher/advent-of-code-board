@@ -8,7 +8,8 @@ const DAY_SECONDS = 24 * 60 * 60;
 export type RankedMember = {
   member: LeaderboardMember;
   onDayStars: number;
-  position: number;
+  /** null for members with no stars: they are not ranked. */
+  position: number | null;
   tied: boolean;
 };
 
@@ -41,21 +42,30 @@ export const countOnDayStars = (
 };
 
 const isTied = (a: RankedMember, b: RankedMember) =>
-  a.member.stars === b.member.stars && a.onDayStars === b.onDayStars;
+  a.member.stars > 0 &&
+  a.member.stars === b.member.stars &&
+  a.onDayStars === b.onDayStars;
 
 /**
  * Rank by total stars, then by stars got on the day of release.
  * Members equal on both share a position (1, 2, =3, =3, 5).
  * Within a tie, members are listed by official local score (fastest first).
+ * Members with no stars are listed last with no position.
  */
 export const rankMembers = (leaderboard: Leaderboard): RankedMember[] => {
   const day1Ts = Number(leaderboard.day1_ts) || 0;
+
+  if (!day1Ts) {
+    console.warn(
+      "Leaderboard has no day1_ts: on-day tiebreak is off, ranking by stars only",
+    );
+  }
 
   const ranked: RankedMember[] = Object.values(leaderboard.members)
     .map((member) => ({
       member,
       onDayStars: countOnDayStars(member, day1Ts),
-      position: 0,
+      position: null as number | null,
       tied: false,
     }))
     .sort(
@@ -71,6 +81,10 @@ export const rankMembers = (leaderboard: Leaderboard): RankedMember[] => {
   ranked.forEach((entry, i) => {
     const previous = ranked[i - 1];
     const next = ranked[i + 1];
+
+    if (entry.member.stars === 0) {
+      return;
+    }
 
     entry.position =
       previous && isTied(previous, entry) ? previous.position : i + 1;

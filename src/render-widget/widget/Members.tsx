@@ -23,7 +23,7 @@ const Members: React.FC<MembersProps> = ({ members }) => {
           marginRight: 4,
         }}
       >
-        {tied ? "=" : ""}
+        {position !== null && (tied ? "=" : "")}
         {position}
       </span>
       <Star fontSize="small" />
@@ -34,7 +34,7 @@ const Members: React.FC<MembersProps> = ({ members }) => {
           textOverflow: "ellipsis",
         }}
       >
-        {member.stars} - {member.name}
+        {member.stars} - {member.name ?? `(anonymous user #${member.id})`}
       </span>
     </div>
   ));

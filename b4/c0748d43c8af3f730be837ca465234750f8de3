@@ -1,0 +1,19 @@
+src/render-widget/widget/Leaderboard.tsx
+  s_73dc5e442ce8a6::t_5fc01d7263f0cd 45-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b4c0748d43c8af3f730be837ca465234750f8de3",
+  "prompts": {},
+  "sessions": {
+    "s_73dc5e442ce8a6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5d01c8c-6888-4be5-8bbd-22cc69dbf913",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Matthew Mincher <matthew@mincher.org>"
+    }
+  }
+}

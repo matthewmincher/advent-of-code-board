@@ -59,7 +59,7 @@ export default class StorageService {
       Body: html,
       Bucket: process.env.S3_WEB_BUCKET_NAME,
       Key: `index.html`,
-      ContentType: "text/html",
+      ContentType: "text/html; charset=utf-8",
     };
 
     console.log(`Putting rendered widget to index.html`);

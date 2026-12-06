@@ -1,21 +1,31 @@
 import * as React from "react";
-import { LeaderboardMember } from "../../shared/types/AdventOfCodeLeaderboard";
 import { Star } from "@mui/icons-material";
-import { padEnd, padStart } from "lodash";
+import { RankedMember } from "../ranking";
 
 type MembersProps = {
-  members: LeaderboardMember[];
+  members: RankedMember[];
 };
 
 const Members: React.FC<MembersProps> = ({ members }) => {
-  return members.map((member, i) => (
+  return members.map(({ member, position, tied }) => (
     <div
+      key={member.id}
       style={{
         whiteSpace: "nowrap",
         display: "flex",
         alignItems: "center",
       }}
     >
+      <span
+        style={{
+          minWidth: 28,
+          textAlign: "right",
+          marginRight: 4,
+        }}
+      >
+        {tied ? "=" : ""}
+        {position}
+      </span>
       <Star fontSize="small" />
       <span
         style={{

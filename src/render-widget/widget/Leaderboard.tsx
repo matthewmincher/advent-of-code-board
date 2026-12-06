@@ -8,6 +8,7 @@ import TotalStars from "./TotalStars";
 import ParticipantCount from "./ParticipantCount";
 import Members from "./Members";
 import StarsToday from "./StarsToday";
+import { rankMembers } from "../ranking";
 
 type LeaderboardProps = {
   state: Leaderboard;
@@ -37,17 +38,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ state }) => {
   const totalStars = getTotalStars(state);
   const latestStar = getLatestStar(state);
   const participantCount = Object.keys(state.members).length;
-  const members = Object.values(state.members).sort((a, b) => {
-    if (b.stars == a.stars) {
-      if (b.last_star_ts == a.last_star_ts) {
-        return Number(a.id) - Number(b.id);
-      }
-
-      return Number(a.last_star_ts) - Number(b.last_star_ts);
-    }
-
-    return b.stars - a.stars;
-  });
+  const members = rankMembers(state);
 
   return (
     <>

@@ -1,0 +1,31 @@
+test/ranking.test.ts
+  s_c0d4a15efa8a9e::t_fefa33e9c35df1 1-92,106
+  s_c0d4a15efa8a9e::t_e3ab4d95cb9408 93-105
+src/render-widget/widget/Members.tsx
+  s_c0d4a15efa8a9e::t_b373b2f4780ebb 3,6,10,12,19-28
+src/shared/types/AdventOfCodeLeaderboard.ts
+  s_c0d4a15efa8a9e::t_e69ab5f27549be 22
+src/render-widget/widget/Leaderboard.tsx
+  s_c0d4a15efa8a9e::t_a05e0ca086f39f 41
+  s_c0d4a15efa8a9e::t_c1102d1378d85b 11
+src/render-widget/ranking.ts
+  s_c0d4a15efa8a9e::t_614a9a1bf79dd1 1-48,50-64,67-83
+  s_c0d4a15efa8a9e::t_4a982e8ecfe4ca 65-66
+  s_c0d4a15efa8a9e::t_f8c77b3bc5b0dd 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a90280949f150f346552be2b5a3c4b11c97f962b",
+  "prompts": {},
+  "sessions": {
+    "s_c0d4a15efa8a9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "236b6c7c-f913-47ec-bad7-98e99804de32",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Matthew Mincher <matthew@mincher.org>"
+    }
+  }
+}

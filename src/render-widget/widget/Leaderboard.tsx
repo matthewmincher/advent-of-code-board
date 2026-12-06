@@ -9,9 +9,12 @@ import ParticipantCount from "./ParticipantCount";
 import Members from "./Members";
 import StarsToday from "./StarsToday";
 import { rankMembers } from "../ranking";
+import { releasedDays } from "../calendar";
 
 type LeaderboardProps = {
   state: Leaderboard;
+  /** Render time, in Unix seconds. */
+  now: number;
 };
 
 const getTotalStars = (leaderboard: Leaderboard) => {
@@ -34,11 +37,12 @@ const getLatestStar = (leaderboard: Leaderboard) => {
 };
 
 
-const Leaderboard: React.FC<LeaderboardProps> = ({ state }) => {
+const Leaderboard: React.FC<LeaderboardProps> = ({ state, now }) => {
   const totalStars = getTotalStars(state);
   const latestStar = getLatestStar(state);
   const participantCount = Object.keys(state.members).length;
-  const members = rankMembers(state);
+  const members = rankMembers(state, now);
+  const possibleStars = participantCount * 2 * releasedDays(state, now);
 
   return (
     <>
@@ -62,7 +66,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ state }) => {
           }}
         >
           <ParticipantCount count={participantCount} />
-          <TotalStars count={totalStars} />
+          <TotalStars count={totalStars} possible={possibleStars} />
           <LatestStar member={latestStar} />
         </div>
         <div

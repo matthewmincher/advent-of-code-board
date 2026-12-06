@@ -42,7 +42,10 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ state, now }) => {
   const latestStar = getLatestStar(state);
   const participantCount = Object.keys(state.members).length;
   const members = rankMembers(state, now);
-  const possibleStars = participantCount * 2 * releasedDays(state, now);
+  const activeCount = Object.values(state.members).filter(
+    (member) => member.stars > 0,
+  ).length;
+  const possibleStars = activeCount * 2 * releasedDays(state, now);
 
   return (
     <>

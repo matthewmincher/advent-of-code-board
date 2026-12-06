@@ -5,10 +5,12 @@ import LeaderboardElement from "../widget/Leaderboard";
 import styled from "@emotion/styled";
 import { formatDistanceToNowStrict } from "date-fns";
 
-export const ssr = (leaderboard: Leaderboard): string => {
+export const ssr = (
+  leaderboard: Leaderboard,
+  now: Date = new Date(),
+): string => {
   const Div = styled.div``;
 
-  const now = new Date();
   const start = new Date(parseInt(leaderboard.event), 11, 1, 4)
 
   let difference = undefined;
@@ -46,7 +48,7 @@ export const ssr = (leaderboard: Leaderboard): string => {
       >
         Advent of Code
       </h2>
-      <LeaderboardElement state={leaderboard} />
+      <LeaderboardElement state={leaderboard} now={now.getTime() / 1000} />
 
       {!!difference && (
         <div style={{

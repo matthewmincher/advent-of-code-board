@@ -1,13 +1,20 @@
 import * as React from "react";
-import { Star } from "@mui/icons-material";
+import { LocalFireDepartment, Star } from "@mui/icons-material";
+import { amber, deepOrange, grey } from "@mui/material/colors";
 import { RankedMember } from "../ranking";
+
+/** Gold: both parts of today's puzzle. Silver: one part. Dim: none yet. */
+const todayStarColour = [grey[700], grey[400], amber[500]];
+
+/** Show the streak only from this many days, to keep rows short. */
+const MIN_STREAK = 2;
 
 type MembersProps = {
   members: RankedMember[];
 };
 
 const Members: React.FC<MembersProps> = ({ members }) => {
-  return members.map(({ member, position, tied }) => (
+  return members.map(({ member, position, tied, streak, todayStars }) => (
     <div
       key={member.id}
       style={{
@@ -26,7 +33,7 @@ const Members: React.FC<MembersProps> = ({ members }) => {
         {position !== null && (tied ? "=" : "")}
         {position}
       </span>
-      <Star fontSize="small" />
+      <Star fontSize="small" sx={{ color: todayStarColour[todayStars] }} />
       <span
         style={{
           minWidth: 0,
@@ -34,7 +41,18 @@ const Members: React.FC<MembersProps> = ({ members }) => {
           textOverflow: "ellipsis",
         }}
       >
-        {member.stars} - {member.name ?? `(anonymous user #${member.id})`}
+        {member.stars}
+        {streak >= MIN_STREAK && (
+          <span style={{ color: deepOrange[400] }}>
+            {" "}
+            <LocalFireDepartment
+              fontSize="inherit"
+              sx={{ color: deepOrange[400], verticalAlign: "-2px" }}
+            />
+            {streak}
+          </span>
+        )}{" "}
+        - {member.name ?? `(anonymous user #${member.id})`}
       </span>
     </div>
   ));

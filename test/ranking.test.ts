@@ -1,4 +1,9 @@
-import { countOnDayStars, rankMembers } from "../src/render-widget/ranking";
+import {
+  countOnDayStars,
+  currentStreak,
+  rankMembers,
+} from "../src/render-widget/ranking";
+import { releasedDays } from "../src/render-widget/calendar";
 import {
   Leaderboard,
   LeaderboardMember,
@@ -87,7 +92,7 @@ describe("rankMembers", () => {
     expect(ranked.map((r) => [r.member.name, r.position, r.tied])).toEqual([
       ["Ali", 1, true],
       ["Bea", 1, true],
-      ["Cal", 3, false],
+      ["Cal", 2, false],
     ]);
   });
 
@@ -100,7 +105,7 @@ describe("rankMembers", () => {
     expect(ranked.map((r) => [r.member.name, r.position, r.tied])).toEqual([
       ["Bea", 1, true],
       ["Ali", 1, true],
-      ["Cal", 3, false],
+      ["Cal", 2, false],
     ]);
   });
 
@@ -115,5 +120,53 @@ describe("rankMembers", () => {
       ["Bea", null, false],
       ["Cal", null, false],
     ]);
+  });
+});
+
+describe("releasedDays", () => {
+  const b = board();
+
+  it("is 0 before the event and counts days after", () => {
+    expect(releasedDays(b, DAY1 - 1)).toBe(0);
+    expect(releasedDays(b, DAY1)).toBe(1);
+    expect(releasedDays(b, DAY1 + DAY * 5 + 10)).toBe(6);
+  });
+
+  it("stops at the last puzzle of the event", () => {
+    expect(releasedDays(b, DAY1 + DAY * 100)).toBe(25);
+    expect(releasedDays({ ...b, event: "2025" }, DAY1 + DAY * 100)).toBe(12);
+  });
+});
+
+describe("currentStreak", () => {
+  const m = member("1", "A", {
+    1: [60],
+    2: [60, 120],
+    3: [2 * DAY], // late: not an on-day star
+    4: [60],
+    5: [60],
+  });
+
+  it("counts consecutive on-day days back from today", () => {
+    expect(currentStreak(m, DAY1, 5, DAY1 + DAY * 4 + 3600)).toBe(2);
+  });
+
+  it("does not break while today's window is open", () => {
+    // Day 6 is open and has no star yet.
+    expect(currentStreak(m, DAY1, 6, DAY1 + DAY * 5 + 3600)).toBe(2);
+  });
+
+  it("is 0 once a day's window closes with no star", () => {
+    // Day 6 window is closed.
+    expect(currentStreak(m, DAY1, 7, DAY1 + DAY * 6 + 3600)).toBe(0);
+  });
+});
+
+describe("rankMembers today stars", () => {
+  it("counts the stars for the current day only", () => {
+    const m = member("1", "A", { 1: [60, 120], 2: [60] });
+    const [r] = rankMembers(board(m), DAY1 + DAY + 3600);
+    expect(r.todayStars).toBe(1);
+    expect(r.streak).toBe(2);
   });
 });

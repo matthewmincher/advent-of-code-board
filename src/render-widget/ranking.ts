@@ -2,7 +2,7 @@ import {
   Leaderboard,
   LeaderboardMember,
 } from "../shared/types/AdventOfCodeLeaderboard";
-import { dayDeadline, releasedDays } from "./calendar";
+import { dayDeadline, graceDeadline, releasedDays } from "./calendar";
 
 export type RankedMember = {
   member: LeaderboardMember;
@@ -10,8 +10,10 @@ export type RankedMember = {
   /** null for members with no stars: they are not ranked. */
   position: number | null;
   tied: boolean;
-  /** Consecutive days, up to today, with a star got on release day. */
+  /** Consecutive days, up to today, with a star got by the grace deadline. */
   streak: number;
+  /** A day in the streak missed its release day and has no star yet. */
+  streakAtRisk: boolean;
   /** Stars (0, 1 or 2) the member has for the current day's puzzle. */
   todayStars: number;
 };
@@ -44,47 +46,53 @@ export const countOnDayStars = (
   return count;
 };
 
-const hasOnDayStar = (
+const hasStarBefore = (
   member: LeaderboardMember,
-  day1Ts: number,
   day: number,
+  deadline: number,
 ): boolean =>
   Object.values(member.completion_day_level[day] ?? {}).some(
-    (star) => Number(star.get_star_ts) < dayDeadline(day1Ts, day),
+    (star) => Number(star.get_star_ts) < deadline,
   );
+
+export type Streak = {
+  days: number;
+  atRisk: boolean;
+};
 
 /**
  * Count consecutive days, back from `today`, on which the member got at
- * least one star on release day. While today's window is still open, a
- * missing star today does not break the streak.
+ * least one star. A star counts until the end of the next weekday after
+ * release (see graceDeadline), so weekend puzzles are required but can be
+ * done on Monday. A day with no star does not break the streak while it
+ * can still be done. Once its release day has passed, the streak is at risk.
  */
 export const currentStreak = (
   member: LeaderboardMember,
   day1Ts: number,
   today: number,
   now: number,
-): number => {
+): Streak => {
   if (!day1Ts || today < 1) {
-    return 0;
+    return { days: 0, atRisk: false };
   }
 
-  let day = today;
+  let days = 0;
+  let atRisk = false;
 
-  if (
-    !hasOnDayStar(member, day1Ts, day) &&
-    now < dayDeadline(day1Ts, day)
-  ) {
-    day--;
+  for (let day = today; day >= 1; day--) {
+    const graceEnd = graceDeadline(day1Ts, day);
+
+    if (hasStarBefore(member, day, graceEnd)) {
+      days++;
+    } else if (now < graceEnd) {
+      atRisk ||= now >= dayDeadline(day1Ts, day);
+    } else {
+      break;
+    }
   }
 
-  let streak = 0;
-
-  while (day >= 1 && hasOnDayStar(member, day1Ts, day)) {
-    streak++;
-    day--;
-  }
-
-  return streak;
+  return { days, atRisk: atRisk && days > 0 };
 };
 
 const isTied = (a: RankedMember, b: RankedMember) =>
@@ -113,16 +121,21 @@ export const rankMembers = (
   }
 
   const ranked: RankedMember[] = Object.values(leaderboard.members)
-    .map((member) => ({
-      member,
-      onDayStars: countOnDayStars(member, day1Ts),
-      position: null as number | null,
-      tied: false,
-      streak: currentStreak(member, day1Ts, today, now),
-      todayStars: today
-        ? Object.keys(member.completion_day_level[today] ?? {}).length
-        : 0,
-    }))
+    .map((member) => {
+      const streak = currentStreak(member, day1Ts, today, now);
+
+      return {
+        member,
+        onDayStars: countOnDayStars(member, day1Ts),
+        position: null as number | null,
+        tied: false,
+        streak: streak.days,
+        streakAtRisk: streak.atRisk,
+        todayStars: today
+          ? Object.keys(member.completion_day_level[today] ?? {}).length
+          : 0,
+      };
+    })
     .sort(
       (a, b) =>
         b.member.stars - a.member.stars ||

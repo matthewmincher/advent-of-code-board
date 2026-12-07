@@ -139,26 +139,97 @@ describe("releasedDays", () => {
 });
 
 describe("currentStreak", () => {
+  // DAY1 is Sunday 1 Dec 2024: days 6, 7, 8 are Fri, Sat, Sun; day 9 is Mon.
+  const at = (day: number) => DAY1 + (day - 1) * DAY + 3600;
+
   const m = member("1", "A", {
     1: [60],
     2: [60, 120],
-    3: [2 * DAY], // late: not an on-day star
+    3: [2 * DAY], // after the grace deadline: does not count
     4: [60],
     5: [60],
   });
 
-  it("counts consecutive on-day days back from today", () => {
-    expect(currentStreak(m, DAY1, 5, DAY1 + DAY * 4 + 3600)).toBe(2);
+  it("counts consecutive days back from today", () => {
+    expect(currentStreak(m, DAY1, 5, at(5))).toEqual({
+      days: 2,
+      atRisk: false,
+    });
   });
 
   it("does not break while today's window is open", () => {
-    // Day 6 is open and has no star yet.
-    expect(currentStreak(m, DAY1, 6, DAY1 + DAY * 5 + 3600)).toBe(2);
+    expect(currentStreak(m, DAY1, 6, at(6))).toEqual({
+      days: 2,
+      atRisk: false,
+    });
   });
 
-  it("is 0 once a day's window closes with no star", () => {
-    // Day 6 window is closed.
-    expect(currentStreak(m, DAY1, 7, DAY1 + DAY * 6 + 3600)).toBe(0);
+  it("is at risk on the grace day of a missed weekday", () => {
+    const n = member("2", "B", { 2: [60], 3: [60] });
+    expect(currentStreak(n, DAY1, 5, at(5))).toEqual({
+      days: 2,
+      atRisk: true,
+    });
+    expect(currentStreak(n, DAY1, 6, at(6))).toEqual({
+      days: 0,
+      atRisk: false,
+    });
+  });
+
+  it("counts a star got on the grace day", () => {
+    const n = member("2", "B", { 2: [60], 3: [DAY + 60] });
+    expect(currentStreak(n, DAY1, 4, at(4))).toEqual({
+      days: 2,
+      atRisk: false,
+    });
+  });
+
+  it("keeps counting past an at-risk day once today has a star", () => {
+    const n = member("2", "B", { 2: [60], 3: [60], 5: [60] });
+    expect(currentStreak(n, DAY1, 5, at(5))).toEqual({
+      days: 3,
+      atRisk: true,
+    });
+  });
+
+  it("is at risk but not broken over the weekend", () => {
+    // Friday (day 6) missed.
+    expect(currentStreak(m, DAY1, 7, at(7))).toEqual({
+      days: 2,
+      atRisk: true,
+    });
+    expect(currentStreak(m, DAY1, 8, at(8))).toEqual({
+      days: 2,
+      atRisk: true,
+    });
+  });
+
+  it("is at risk on Monday with Friday to Sunday missed", () => {
+    expect(currentStreak(m, DAY1, 9, at(9))).toEqual({
+      days: 2,
+      atRisk: true,
+    });
+  });
+
+  it("breaks if weekend puzzles are not done by end of Monday", () => {
+    expect(currentStreak(m, DAY1, 10, at(10))).toEqual({
+      days: 0,
+      atRisk: false,
+    });
+  });
+
+  it("counts weekend puzzles caught up on Monday", () => {
+    const n = member("2", "B", {
+      4: [60],
+      5: [60],
+      6: [3 * DAY + 60], // Friday, done Monday
+      7: [2 * DAY + 60], // Saturday, done Monday
+      8: [DAY + 60], // Sunday, done Monday
+    });
+    expect(currentStreak(n, DAY1, 9, at(9) + 600)).toEqual({
+      days: 5,
+      atRisk: false,
+    });
   });
 });
 
@@ -168,5 +239,6 @@ describe("rankMembers today stars", () => {
     const [r] = rankMembers(board(m), DAY1 + DAY + 3600);
     expect(r.todayStars).toBe(1);
     expect(r.streak).toBe(2);
+    expect(r.streakAtRisk).toBe(false);
   });
 });

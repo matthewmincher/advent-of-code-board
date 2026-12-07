@@ -41,15 +41,25 @@ const Members: React.FC<MembersProps> = ({ members }) => {
         <Star fontSize="small" sx={{ color: todayStarColour[todayStars] }} />
         <span
           style={{
-            minWidth: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
+            minWidth: "2ch",
+            textAlign: "right",
+            fontVariantNumeric: "tabular-nums",
           }}
         >
           {member.stars}
+        </span>
+        {/* Always rendered, so names stay aligned when a streak is hidden. */}
+        <span
+          style={{
+            minWidth: "calc(1em + 2ch)",
+            textAlign: "right",
+            marginLeft: 4,
+            fontVariantNumeric: "tabular-nums",
+            color: streakColour(streakAtRisk),
+          }}
+        >
           {streak >= MIN_STREAK && (
-            <span style={{ color: streakColour(streakAtRisk) }}>
-              {" "}
+            <>
               <LocalFireDepartment
                 fontSize="inherit"
                 sx={{
@@ -58,8 +68,17 @@ const Members: React.FC<MembersProps> = ({ members }) => {
                 }}
               />
               {streak}
-            </span>
-          )}{" "}
+            </>
+          )}
+        </span>
+        <span
+          style={{
+            minWidth: 0,
+            marginLeft: 4,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
           - {member.name ?? `(anonymous user #${member.id})`}
         </span>
       </div>
